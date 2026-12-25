@@ -26,16 +26,25 @@ zerops:
         - port: 4010
           httpSupport: true
       start: zcp-devsup run
+  # containers: several
   - setup: api
     build:
       base: ubuntu/nodejs@24
-      buildCommands:
-        - 'mkdir -p .zcp/stage-placeholder && printf ''%s\n'' ''<!doctype html><meta charset="utf-8"><title>Not built yet</title><p>This stage shows a placeholder. Its setup "api" does not build the part yet: write its build there and deploy again.</p>'' > .zcp/stage-placeholder/index.html'
-      deployFiles: .zcp/stage-placeholder/~
+      deployFiles: api/~
       cache: true # Keep: without it Zerops deletes the build container after each build, which can cut off the whole project for seconds.
+    deploy:
+      readinessCheck:
+        httpGet:
+          port: 3000
+          path: /
     run:
       base: ubuntu/nodejs@24
-      start: zsc noop --silent
+      ports:
+        - port: 3000
+          httpSupport: true
+      envVariables:
+        NODE_ENV: production
+      start: node server.js
   - setup: webpool
     build:
       base: ubuntu/nodejs@24
@@ -62,14 +71,25 @@ zerops:
           httpSupport: true
         - port: 4010
           httpSupport: true
+      envVariables:
+        API_URL: http://apistage:3000
       start: zcp-devsup run
+  # containers: several
   - setup: web
     build:
       base: ubuntu/nodejs@24
-      buildCommands:
-        - 'mkdir -p .zcp/stage-placeholder && printf ''%s\n'' ''<!doctype html><meta charset="utf-8"><title>Not built yet</title><p>This stage shows a placeholder. Its setup "web" does not build the part yet: write its build there and deploy again.</p>'' > .zcp/stage-placeholder/index.html'
-      deployFiles: .zcp/stage-placeholder/~
+      deployFiles: web/~
       cache: true # Keep: without it Zerops deletes the build container after each build, which can cut off the whole project for seconds.
+    deploy:
+      # Any answer counts: the page is a 502 while the API is away, and that must not fail the web's deploy.
+      readinessCheck:
+        exec:
+          command: node -e "fetch('http://localhost:3000/').then(() => process.exit(0), () => process.exit(1))"
     run:
       base: ubuntu/nodejs@24
-      start: zsc noop --silent
+      ports:
+        - port: 3000
+          httpSupport: true
+      envVariables:
+        NODE_ENV: production
+      start: node server.js
