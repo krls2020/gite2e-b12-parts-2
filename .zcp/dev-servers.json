@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "previewPortBase": 4000,
+  "servers": [
+    {
+      "name": "api",
+      "port": 3000,
+      "command": "node --watch server.js",
+      "cwd": "api",
+      "service": "apipool"
+    },
+    {
+      "name": "web",
+      "port": 3000,
+      "command": "node --watch server.js",
+      "cwd": "web",
+      "service": "webpool"
+    }
+  ]
+}
