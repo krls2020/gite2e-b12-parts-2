@@ -1,5 +1,13 @@
 {
   "version": 1,
   "previewPortBase": 4000,
-  "servers": []
+  "servers": [
+    {
+      "name": "api",
+      "port": 3000,
+      "command": "node --watch server.js",
+      "cwd": "api",
+      "service": "apipool"
+    }
+  ]
 }
